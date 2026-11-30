@@ -1,3 +1,5 @@
+[![CI](https://github.com/ruveyddaa/ecommerce-api-devops/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/ruveyddaa/ecommerce-api-devops/actions/workflows/ci-cd.yml)
+
 E-Commerce API
 
 Bu proje, MongoDB üzerinde çalışan, Go dilinde geliştirilmiş bir E-ticaret REST API’sidir. Servisler, Echo framework ile oluşturulmuş ve mikroservisler Fast HTTP ile birbirleriyle haberleşmektedir. Proje, güvenli bir kullanıcı yönetimi ve sipariş yönetimi altyapısı sunar.

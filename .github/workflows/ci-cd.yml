@@ -1,0 +1,42 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+# En az yetki: workflow sadece repoyu okuyabilir
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod   # Go sürümünü go.mod'dan okur
+      - run: go vet ./...
+      - run: go test ./... -race -cover
+
+  build:
+    name: Build (${{ matrix.service }})
+    needs: test                     # testler geçmeden build başlamaz
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [customer-service, order-service]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-args: SERVICE=${{ matrix.service }}
+          push: false
+          tags: ${{ matrix.service }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
