@@ -6,3 +6,4 @@
 *.tfstate
 *.tfstate.*
 *.tfvars
+go_build_*
