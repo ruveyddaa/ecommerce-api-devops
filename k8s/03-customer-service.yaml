@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-service
+  namespace: ecommerce
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: customer-service }
+  template:
+    metadata:
+      labels: { app: customer-service }
+    spec:
+      containers:
+        - name: customer-service
+          image: customer-service:dev
+          imagePullPolicy: IfNotPresent   # kind load ile yüklenen lokal image'ı kullan
+          ports: [{ containerPort: 8001 }]
+          env:
+            - { name: PORT, value: "8001" }
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef: { name: app-secrets }
+          readinessProbe:                 # başarısızsa pod'a trafik gitmez
+            httpGet: { path: /health, port: 8001 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:                  # başarısızsa pod yeniden başlatılır
+            httpGet: { path: /health, port: 8001 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 250m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customer-service
+  namespace: ecommerce
+spec:
+  selector: { app: customer-service }
+  ports: [{ port: 8001, targetPort: 8001 }]
