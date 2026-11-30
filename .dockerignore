@@ -1,0 +1,8 @@
+.git
+.github
+.idea
+.env
+*.md
+k8s
+terraform
+media

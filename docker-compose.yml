@@ -1,30 +1,45 @@
-version: '3.8'
-
+# Lokal geliştirme: docker compose up --build
+# Önce: cp .env.example .env  (ve değerleri doldur)
 services:
   mongo:
-    image: mongo:latest
-    container_name: mongodb
+    image: mongo:7
     ports:
       - "27017:27017"
     environment:
-      - MONGO_INITDB_ROOT_USERNAME=tesodev
-      - MONGO_INITDB_ROOT_PASSWORD=tesodev
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD}
     volumes:
       - mongodata:/data/db
-  app:
-    container_name: go-app
+
+  customer-service:
     build:
       context: .
-      dockerfile: Dockerfile
+      args:
+        SERVICE: customer-service
     ports:
-      - "8002:8002"
       - "8001:8001"
     environment:
-      - MONGO_URL=mongodb://tesodev:tesodev@mongo:27017/?authSource=admin 
-      - CUSTOMER_SERVICE_URL=http://localhost:8001
-      - JWT_SECRET=G7#x9*LpQz!4&kVmR2@tHsWy$FjE8oNb
+      - PORT=8001
+      - MONGO_URL=mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      - JWT_SECRET=${JWT_SECRET}
     depends_on:
       - mongo
+
+  order-service:
+    build:
+      context: .
+      args:
+        SERVICE: order-service
+    ports:
+      - "8002:8002"
+    environment:
+      - PORT=8002
+      - MONGO_URL=mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      - CUSTOMER_SERVICE_URL=http://customer-service:8001
+      - JWT_SECRET=${JWT_SECRET}
+    depends_on:
+      - mongo
+      - customer-service
 
 volumes:
   mongodata:

@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"strings"
 	config2 "tesodev-korpes/CustomerService/config"
 	"tesodev-korpes/CustomerService/internal"
 	"tesodev-korpes/pkg"
@@ -20,6 +21,8 @@ func BootCustomerService(client *mongo.Client, e *echo.Echo) {
 	repo := internal.NewRepository(customerCol)
 	service := internal.NewService(repo)
 	internal.NewHandler(e, service, client)
-	e.Logger.Fatal(e.Start(config.Port))
+	// PORT env verilmişse onu kullan (Kubernetes), yoksa config'teki varsayılan
+	addr := ":" + pkg.GetEnv("PORT", strings.TrimPrefix(config.Port, ":"))
+	e.Logger.Fatal(e.Start(addr))
 
 }

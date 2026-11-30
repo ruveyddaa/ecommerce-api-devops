@@ -7,6 +7,7 @@ import (
 	"tesodev-korpes/pkg/client"
 	"tesodev-korpes/pkg/middleware"
 	"tesodev-korpes/shared/config"
+	"strings"
 	"time"
 
 	"github.com/labstack/echo/v4"
@@ -22,7 +23,9 @@ func BootOrderService(clientMongo *mongo.Client, e *echo.Echo) {
 	}
 
 	repo := internal.NewRepository(orderCol)
-	cc := client.New("http://localhost:8001", 5*time.Second)
+	// Kubernetes'te customer servisine DNS adıyla (http://customer-service:8001) ulaşılır
+	customerURL := pkg.GetEnv("CUSTOMER_SERVICE_URL", "http://localhost:8001")
+	cc := client.New(customerURL, 5*time.Second)
 	service := internal.NewService(repo, cc)
 	handler := internal.NewHandler(e, service, clientMongo)
 
@@ -43,5 +46,6 @@ func BootOrderService(clientMongo *mongo.Client, e *echo.Echo) {
 	// e.GET("/internal/price/premium/:id", handler.GetPremiumOrderPrice)
 	// e.GET("/internal/price/non-premium/:id", handler.GetNonPremiumOrderPrice)
 
-	e.Logger.Fatal(e.Start(cfg.Port))
+	addr := ":" + pkg.GetEnv("PORT", strings.TrimPrefix(cfg.Port, ":"))
+	e.Logger.Fatal(e.Start(addr))
 }

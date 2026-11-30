@@ -16,6 +16,7 @@ var skipRules = []SkipRule{
 	{PathPrefix: "/customer/login", Method: http.MethodPost, ExactMatch: true},
 	{PathPrefix: "/customer/create", Method: http.MethodPost, ExactMatch: true},
 	{PathPrefix: "/swagger", Method: "", ExactMatch: false},
+	{PathPrefix: "/health", Method: http.MethodGet, ExactMatch: true},
 }
 
 func Skipper(c echo.Context) bool {
