@@ -17,11 +17,14 @@ data "aws_iam_policy_document" "trust" {
       variable = "token.actions.githubusercontent.com:aud"
       values   = ["sts.amazonaws.com"]
     }
-    # Sadece BU reponun BU branch'i rolü alabilir; başka repo/branch/fork alamaz
+    # Sadece BU reponun BU branch'i rolü alabilir; başka repo/branch/fork alamaz.
+    # Numaralar sayesinde repo silinip aynı adla yeniden açılsa bile rol ele geçirilemez.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"]
+      values = [
+        "repo:${split("/", var.github_repo)[0]}@${var.github_owner_id}/${split("/", var.github_repo)[1]}@${var.github_repo_id}:ref:refs/heads/${var.github_branch}"
+      ]
     }
   }
 }
